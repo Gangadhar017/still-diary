@@ -18,3 +18,9 @@ const uid=()=>globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+Math.ra
 const emptyEntry=(date=today())=>({id:uid(),date,title:'',body:'',mood:'',tags:[],favorite:false,updated:Date.now()});
 const meaningful=e=>!!(e.title.trim()||e.body.trim()||e.mood||e.tags.length||e.favorite);
 const moodInfo=m=>moods.find(x=>x[0]===m);
+function toast(msg){$('toast').textContent=msg;$('toast').classList.remove('hidden');clearTimeout(toastTimeout);toastTimeout=setTimeout(()=>$('toast').classList.add('hidden'),3300)}
+function showSave(msg){$('saveState').innerHTML=icon('check')+' '+esc(msg)}
+function setTheme(theme){document.body.classList.toggle('dark',theme==='dark');try{localStorage.setItem('still.theme',theme)}catch{}$('themeToggle').innerHTML=icon(theme==='dark'?'sun':'moon')}
+try{setTheme(localStorage.getItem('still.theme')||'light')}catch{setTheme('light')}
+$('themeToggle').onclick=()=>setTheme(document.body.classList.contains('dark')?'light':'dark');
+function sanitizeEntries(input){if(!Array.isArray(input))throw Error('Invalid diary entries');let seen=new Set();return input.map(e=>{if(!e||typeof e.id!=='string'||!validDate(e.date)||typeof e.title!=='string'||typeof e.body!=='string'||seen.has(e.id))throw Error('Invalid or duplicate entry');seen.add(e.id);return {id:e.id,date:e.date,title:e.title,body:e.body,mood:moodInfo(e.mood)?e.mood:'',tags:Array.isArray(e.tags)?[...new Set(e.tags.filter(t=>typeof t==='string').map(t=>t.slice(0,40)))].slice(0,50):[],favorite:!!e.favorite,updated:Number.isFinite(e.updated)?e.updated:Date.now()}})}
