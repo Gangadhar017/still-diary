@@ -4,3 +4,17 @@ const icons={book:'<path d="M4 19V5a2 2 0 0 1 2-2h13v16H6a2 2 0 1 0 0 4h13"/><pa
 function icon(n){return '<svg viewBox="0 0 24 24" aria-hidden="true">'+(icons[n]||'')+'</svg>'}
 function fillIcons(root=document){root.querySelectorAll('[data-icon]').forEach(e=>e.innerHTML=icon(e.dataset.icon))}
 fillIcons();
+const moods=[['amazing','😄','Great'],['good','🙂','Good'],['neutral','😐','Okay'],['low','😔','Low'],['rough','😣','Rough']];
+const prompts=['What was one small thing that made you smile today?','What is taking up the most space in your mind right now?','What did you learn about yourself today?','What would you tell your future self about this moment?','What are you grateful for, even on a difficult day?','What do you need more of tomorrow?','Describe a moment you wish you could remember forever.','What is something you’re proud of, however small?'];
+const KEY='still.diary.v1';let entries=[],draft=null,view='journal',sortDesc=true,calDate=new Date(),vault=null,cryptoKey=null,locked=false,blocked=false,saveQueue=Promise.resolve(true),promptIndex=0,toastTimeout;
+const esc=v=>String(v??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
+const dateStr=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
+const today=()=>dateStr(new Date());
+const parseDate=s=>new Date(s+'T12:00:00');
+const validDate=s=>typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s)&&!isNaN(parseDate(s))&&dateStr(parseDate(s))===s;
+const fmt=(s,options)=>parseDate(s).toLocaleDateString(undefined,options);
+const wordCount=s=>s.trim()?s.trim().split(/\s+/u).length:0;
+const uid=()=>globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2);
+const emptyEntry=(date=today())=>({id:uid(),date,title:'',body:'',mood:'',tags:[],favorite:false,updated:Date.now()});
+const meaningful=e=>!!(e.title.trim()||e.body.trim()||e.mood||e.tags.length||e.favorite);
+const moodInfo=m=>moods.find(x=>x[0]===m);
