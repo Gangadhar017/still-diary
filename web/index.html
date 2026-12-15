@@ -24,5 +24,21 @@
  <div id="list" class="entry-list"></div><div id="sideContent"></div>
  <div class="collection-footer"><span class="status-dot"></span> <span id="localStatus">Local storage</span></div>
 </section>
+<main class="workspace">
+ <div class="topbar"><button id="backBtn" class="icon-button mobile-only" aria-label="Back to journal"><span data-icon="back"></span></button><div class="breadcrumb"><span id="crumb">Journal</span><span class="slash">/</span><span id="crumbDetail">Today</span></div><div class="top-actions"><span class="save-state" id="saveState"><span data-icon="check"></span> Ready to write</span><button class="icon-button" id="themeToggle" title="Toggle dark mode" aria-label="Toggle dark mode"><span data-icon="moon"></span></button></div></div>
+ <section id="editor" class="editor">
+ <div class="writing">
+  <div class="writing-top"><div><div class="date-label"><span data-icon="calendar"></span><input type="date" id="entryDate" aria-label="Entry date"></div><div class="today-label" id="todayLabel">Today</div></div><div class="entry-actions"><button class="icon-button" id="favorite" title="Toggle favorite" aria-label="Toggle favorite"><span data-icon="heart"></span></button><button class="icon-button" id="deleteEntry" title="Delete entry" aria-label="Delete entry"><span data-icon="trash"></span></button></div></div>
+  <input id="title" class="entry-title" placeholder="Give today a title…" aria-label="Entry title" autocomplete="off">
+  <div class="mood-section"><div class="mood-label">How are you feeling?</div><div class="moods" id="moodPicker"></div></div>
+  <div class="editor-rule"></div>
+  <textarea id="body" class="body-input" placeholder="What’s on your mind today? Start wherever you are…" aria-label="Diary entry"></textarea>
+  <div class="tagrow"><span data-icon="tag"></span><div id="tags" class="tags"></div><input id="tagInput" placeholder="Add a tag" aria-label="Add a tag (Enter)" maxlength="40"></div>
+  <div class="writing-footer"><span id="wordCount">0 words</span><span>·</span><span id="readTime">0 min read</span><div class="spacer"></div><button class="text-btn" id="saveBtn"><span data-icon="check"></span> Save entry</button></div>
+ </div>
+ <div class="prompt-card"><div class="prompt-mark">“</div><div><div class="eyebrow">A MOMENT TO REFLECT</div><p id="promptText"></p></div><button class="icon-button" id="nextPrompt" title="Another writing prompt" aria-label="Another writing prompt"><span data-icon="refresh"></span></button></div>
+ </section>
+ <section id="page" class="page hidden"></section>
+</main>
 </div>
 </body></html>
