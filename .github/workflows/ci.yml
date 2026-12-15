@@ -1,0 +1,30 @@
+name: Verify and package Still
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check JavaScript syntax
+        run: |
+          node --check web/app.js
+          node --check web/sw.js
+      - name: Test journal
+        run: node --test tests/journal.test.cjs
+      - name: Build self-contained diary
+        run: python3 scripts/build.py --ios
+      - name: Check iOS web resource is current
+        run: git diff --exit-code -- iOS/Still/Still.html
+      - name: Archive portable diary
+        uses: actions/upload-artifact@v4
+        with:
+          name: still-offline
+          path: build/Still.html
