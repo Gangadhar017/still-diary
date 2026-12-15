@@ -1,0 +1,19 @@
+# OS and editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+# Generated platform builds
+/build/
+*.o
+*.exe
+*.ipa
+*.xcarchive
+*.xcodeproj/xcuserdata/
+DerivedData/
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+# Python caches
+__pycache__/
