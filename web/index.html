@@ -7,5 +7,16 @@
 </head>
 <body>
 <div id="app" class="app">
+<aside class="sidebar">
+ <div class="brand"><div class="brandmark">s<span>.</span></div><div><b>still.</b><small>PERSONAL JOURNAL</small></div></div>
+ <button class="primary new" id="newEntry"><span class="plus">+</span> New entry <span class="shortcut">N</span></button>
+ <nav class="nav" aria-label="Main navigation">
+ <button data-view="journal" class="active"><span data-icon="book"></span> Journal <span class="counter" id="navCount">0</span></button>
+ <button data-view="calendar"><span data-icon="calendar"></span> Calendar</button>
+ <button data-view="favorites"><span data-icon="heart"></span> Favorites</button>
+ <button data-view="insights"><span data-icon="chart"></span> Insights</button>
+ </nav>
+ <div class="sidebar-bottom"><div class="privacy"><span data-icon="shield"></span><div><b>Just for you</b><small>Stored on this device</small></div></div><button data-view="settings" class="settings-button"><span data-icon="settings"></span> Settings</button><button id="lockBtn" class="settings-button hidden"><span data-icon="lock"></span> Lock diary</button><div class="footnote">A little space for yourself.</div></div>
+</aside>
 </div>
 </body></html>
