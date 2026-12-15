@@ -54,3 +54,13 @@ function renderEditor(){if(!draft)return;$('entryDate').value=draft.date;$('titl
 function showEditor(){ $('editor').classList.remove('hidden');$('page').classList.add('hidden');$('app').classList.add('mobile-editor');$('app').classList.remove('mobile-page');$('crumb').textContent=view==='favorites'?'Favorites':'Journal';renderDate()}
 function openEntry(entry,show=true){draft={...entry,tags:[...entry.tags]};if(!['journal','favorites'].includes(view)){view='journal';renderView(false)}renderEditor();renderList();if(show)showEditor()}
 function createEntry(date=today(),show=true){if(locked)return;view='journal';renderView(false);openEntry(emptyEntry(date),show);if(show)setTimeout(()=>$('title').focus(),30)}
+function renderList(){
+ const search=$('search').value.toLowerCase().trim();
+ const all=entries.filter(e=>(view!=='favorites'||e.favorite)&&(!search||[e.title,e.body,e.date,e.mood,...e.tags].join(' ').toLowerCase().includes(search))).sort((a,b)=>(sortDesc?-1:1)*(a.date.localeCompare(b.date)||a.updated-b.updated));
+ $('navCount').textContent=entries.length;$('entryCount').textContent=all.length+' '+(all.length===1?'entry':'entries');$('sortLabel').textContent=sortDesc?'Newest first':'Oldest first';
+ let html='',lastMonth='';
+ if(!all.length){html='<div class="empty-list"><div class="empty-icon">'+icon(view==='favorites'?'heart':'book')+'</div><b>'+ (search?'No matching entries':view==='favorites'?'No favorites yet':'Your story starts here')+'</b><div>'+(search?'Try a different search.':view==='favorites'?'Tap the heart on an entry to keep it close.':'Every day holds something worth remembering.')+'</div>'+(!search&&view==='journal'?'<button class="secondary" id="emptyNew" style="margin-top:17px">Write your first entry</button>':'')+'</div>'}
+ for(const e of all){const month=fmt(e.date,{month:'long',year:'numeric'});if(month!==lastMonth){html+='<div class="month-label">'+esc(month)+'</div>';lastMonth=month}
+ html+='<button class="entry-item '+(draft?.id===e.id?'selected':'')+'" data-entry="'+esc(e.id)+'"><div class="entry-meta"><span>'+esc(fmt(e.date,{weekday:'short',month:'short',day:'numeric'}))+'</span><span>'+(e.favorite?'♥ ':'')+(moodInfo(e.mood)?.[1]||'')+'</span></div><h3>'+esc(e.title.trim()||'Untitled entry')+'</h3><p>'+esc(e.body.trim()||'No written reflection yet.')+'</p>'+(e.tags.length?'<div class="mini-tags">'+e.tags.slice(0,3).map(t=>'<span>'+esc(t)+'</span>').join('')+'</div>':'')+'</button>'}
+ $('list').innerHTML=html;$('list').querySelectorAll('[data-entry]').forEach(b=>b.onclick=()=>openEntry(entries.find(e=>e.id===b.dataset.entry)));$('emptyNew')?.addEventListener('click',()=>createEntry());
+}
