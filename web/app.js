@@ -64,3 +64,20 @@ function renderList(){
  html+='<button class="entry-item '+(draft?.id===e.id?'selected':'')+'" data-entry="'+esc(e.id)+'"><div class="entry-meta"><span>'+esc(fmt(e.date,{weekday:'short',month:'short',day:'numeric'}))+'</span><span>'+(e.favorite?'♥ ':'')+(moodInfo(e.mood)?.[1]||'')+'</span></div><h3>'+esc(e.title.trim()||'Untitled entry')+'</h3><p>'+esc(e.body.trim()||'No written reflection yet.')+'</p>'+(e.tags.length?'<div class="mini-tags">'+e.tags.slice(0,3).map(t=>'<span>'+esc(t)+'</span>').join('')+'</div>':'')+'</button>'}
  $('list').innerHTML=html;$('list').querySelectorAll('[data-entry]').forEach(b=>b.onclick=()=>openEntry(entries.find(e=>e.id===b.dataset.entry)));$('emptyNew')?.addEventListener('click',()=>createEntry());
 }
+function renderView(mobile=true){
+ document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===view));
+ $('collectionTitle').textContent={journal:'Journal',favorites:'Favorites',calendar:'Calendar',insights:'Insights',settings:'Settings'}[view];
+ $('collectionLabel').textContent=view==='journal'?'YOUR SPACE':'YOUR DIARY';
+ const listMode=['journal','favorites'].includes(view);
+ $('listTools').classList.toggle('hidden',!listMode);$('list').classList.toggle('hidden',!listMode);$('sideContent').innerHTML=listMode?'':'<div class="side-content"><p>'+({calendar:'Look back on the days that made you.',insights:'Notice the patterns in your everyday life.',settings:'Make this space yours. Your entries stay on this device.'}[view])+'</p></div>';
+ $('crumb').textContent=$('collectionTitle').textContent;$('crumbDetail').textContent=listMode?'Today':'Overview';
+ if(listMode){$('page').classList.add('hidden');$('editor').classList.remove('hidden');if(mobile)$('app').classList.remove('mobile-page','mobile-editor');renderList();renderDate()}
+ else{$('editor').classList.add('hidden');$('page').classList.remove('hidden');$('app').classList.add('mobile-page');$('app').classList.remove('mobile-editor');if(view==='calendar')renderCalendar();if(view==='insights')renderInsights();if(view==='settings')renderSettings()}
+}
+function renderCalendar(){
+ const y=calDate.getFullYear(),m=calDate.getMonth(),first=new Date(y,m,1),start=new Date(y,m,1-first.getDay());
+ let html='<h2>Calendar</h2><p>Find a day to revisit, or start a new memory.</p><div class="calendar-head"><h3>'+esc(first.toLocaleDateString(undefined,{month:'long',year:'numeric'}))+'</h3><div class="calendar-controls"><button class="icon-button" id="calPrev" aria-label="Previous month">'+icon('left')+'</button><button class="secondary" id="calToday">Today</button><button class="icon-button" id="calNext" aria-label="Next month">'+icon('right')+'</button></div></div><div class="calendar-grid">'+['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(d=>'<div class="weekday">'+d+'</div>').join('');
+ for(let i=0;i<42;i++){const d=new Date(start);d.setDate(start.getDate()+i);const s=dateStr(d),matches=entries.filter(e=>e.date===s),mood=matches.find(e=>e.mood)?.mood;html+='<button data-day="'+s+'" class="day '+(d.getMonth()!==m?'other ':'')+(s===today()?'today ':'')+(matches.length?'has':'')+'" aria-label="'+esc(s+', '+matches.length+' entries')+'">'+d.getDate()+(matches.length?'<div>'+(moodInfo(mood)?.[1]||'•')+(matches.length>1?' '+matches.length:'')+'</div>':'')+'</button>'}
+ $('page').innerHTML=html+'</div><p style="font-size:13px">Highlighted days contain diary entries.</p>';
+ $('calPrev').onclick=()=>{calDate=new Date(y,m-1,1);renderCalendar()};$('calNext').onclick=()=>{calDate=new Date(y,m+1,1);renderCalendar()};$('calToday').onclick=()=>{calDate=new Date();renderCalendar()};$('page').querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>{const e=entries.filter(e=>e.date===b.dataset.day).sort((a,b)=>b.updated-a.updated)[0];e?openEntry(e):createEntry(b.dataset.day)})
+}
