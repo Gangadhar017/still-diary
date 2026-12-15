@@ -38,3 +38,19 @@ function persist(){
  saveQueue=saveQueue.catch(()=>false).then(async()=>{try{const record=await encrypt(payload,key,salt);localStorage.setItem(KEY,JSON.stringify(record));vault=record;showSave('Saved securely');return true}catch{showSave('Not saved');toast('Could not save. Export a backup before closing.');return false}});
  return saveQueue
 }
+function updateDraft(){
+ if(!draft||locked)return;
+ draft.title=$('title').value;draft.body=$('body').value;if(validDate($('entryDate').value))draft.date=$('entryDate').value;
+ const found=entries.findIndex(e=>e.id===draft.id);
+ if(meaningful(draft)||found>=0){draft.updated=Date.now();const copy={...draft,tags:[...draft.tags]};if(found<0)entries.push(copy);else entries[found]=copy;persist()}
+ else showSave('Ready to write');
+ renderList();renderWords();renderDate();
+}
+function renderWords(){const wc=wordCount($('body').value);$('wordCount').textContent=wc+' '+(wc===1?'word':'words');$('readTime').textContent=(wc?Math.max(1,Math.ceil(wc/220)):0)+' min read'}
+function renderDate(){if(!draft)return;const s=draft.date;$('todayLabel').textContent=s===today()?'Today · '+fmt(s,{weekday:'long'}):fmt(s,{weekday:'long',month:'long',day:'numeric',year:'numeric'});$('crumbDetail').textContent=s===today()?'Today':fmt(s,{month:'short',day:'numeric'})}
+function renderMood(){ $('moodPicker').innerHTML=moods.map(([value,emoji,label])=>'<button type="button" data-mood="'+value+'" class="mood '+(draft.mood===value?'active':'')+'" aria-pressed="'+(draft.mood===value)+'"><span>'+emoji+'</span>'+label+'</button>').join('');$('moodPicker').querySelectorAll('button').forEach(b=>b.onclick=()=>{draft.mood=draft.mood===b.dataset.mood?'':b.dataset.mood;renderMood();updateDraft()})}
+function renderTags(){$('tags').innerHTML=draft.tags.map((t,i)=>'<span class="chip">'+esc(t)+' <button aria-label="Remove tag" data-index="'+i+'">×</button></span>').join('');$('tags').querySelectorAll('button').forEach(b=>b.onclick=()=>{draft.tags.splice(Number(b.dataset.index),1);renderTags();updateDraft()})}
+function renderEditor(){if(!draft)return;$('entryDate').value=draft.date;$('title').value=draft.title;$('body').value=draft.body;$('tagInput').value='';$('favorite').classList.toggle('on',draft.favorite);$('favorite').setAttribute('aria-pressed',String(draft.favorite));renderMood();renderTags();renderWords();renderDate();showSave(meaningful(draft)?(cryptoKey?'Saved securely':'Saved locally'):'Ready to write')}
+function showEditor(){ $('editor').classList.remove('hidden');$('page').classList.add('hidden');$('app').classList.add('mobile-editor');$('app').classList.remove('mobile-page');$('crumb').textContent=view==='favorites'?'Favorites':'Journal';renderDate()}
+function openEntry(entry,show=true){draft={...entry,tags:[...entry.tags]};if(!['journal','favorites'].includes(view)){view='journal';renderView(false)}renderEditor();renderList();if(show)showEditor()}
+function createEntry(date=today(),show=true){if(locked)return;view='journal';renderView(false);openEntry(emptyEntry(date),show);if(show)setTimeout(()=>$('title').focus(),30)}
