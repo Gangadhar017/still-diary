@@ -30,3 +30,11 @@ const encoder=new TextEncoder(), decoder=new TextDecoder();
 async function derive(password,salt){if(!crypto.subtle)throw Error('Encryption requires a secure browser context.');const material=await crypto.subtle.importKey('raw',encoder.encode(password),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:310000,hash:'SHA-256'},material,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
 async function encrypt(payload,key,salt){const iv=crypto.getRandomValues(new Uint8Array(12));const data=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,encoder.encode(payload));return {version:1,encrypted:true,salt,iv:b64(iv),data:b64(new Uint8Array(data))}}
 async function decrypt(record,password){const k=await derive(password,bytes(record.salt));const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes(record.iv)},k,bytes(record.data));return {key:k,entries:sanitizeEntries(JSON.parse(decoder.decode(plain)))}}
+function persist(){
+ if(locked||blocked){showSave('Not saved');return Promise.resolve(false);}
+ const payload=JSON.stringify(entries),key=cryptoKey,salt=vault?.salt;
+ showSave('Saving…');
+ if(!key){try{localStorage.setItem(KEY,JSON.stringify({version:1,entries:JSON.parse(payload)}));showSave('Saved locally');return Promise.resolve(true)}catch{showSave('Not saved');toast('Storage unavailable or full. Export a backup in Settings.');return Promise.resolve(false)}}
+ saveQueue=saveQueue.catch(()=>false).then(async()=>{try{const record=await encrypt(payload,key,salt);localStorage.setItem(KEY,JSON.stringify(record));vault=record;showSave('Saved securely');return true}catch{showSave('Not saved');toast('Could not save. Export a backup before closing.');return false}});
+ return saveQueue
+}
